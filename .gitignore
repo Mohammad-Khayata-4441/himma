@@ -26,6 +26,8 @@ coverage
 out/
 build
 dist
+apps/api/src/generated/prisma
+apps/api/prisma/dev.dbml
 
 
 # Debug

@@ -1,0 +1,39 @@
+model City {
+  id            BigInt         @id @default(autoincrement())
+  name          String
+  slug          String         @unique
+  users         User[]
+  authorities   Authority[]
+  neighborhoods Neighborhood[]
+  cases         Case[]
+
+  @@map("cities")
+}
+
+model Neighborhood {
+  id          BigInt      @id @default(autoincrement())
+  cityId      BigInt      @map("city_id")
+  name        String
+  slug        String
+  city        City        @relation(fields: [cityId], references: [id])
+  users       User[]
+  authorities Authority[]
+  cases       Case[]
+
+  @@unique([cityId, slug])
+  @@index([cityId])
+  @@map("neighborhoods")
+}
+
+model GeoFeature {
+  id           BigInt       @id @default(autoincrement())
+  geometryType GeometryType @map("geometry_type")
+  geometryJson String       @map("geometry_json") @db.Text
+  centerLat    Decimal?     @map("center_lat") @db.Decimal(10, 7)
+  centerLng    Decimal?     @map("center_lng") @db.Decimal(10, 7)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  caseGeoFeatures       CaseGeoFeature[]
+  initiativeGeoFeatures InitiativeGeoFeature[]
+
+  @@map("geo_features")
+}

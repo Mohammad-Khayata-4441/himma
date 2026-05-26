@@ -1,0 +1,182 @@
+enum UserRole {
+  admin
+  user
+
+  @@map("user_role")
+}
+
+enum AuthorityType {
+  government
+  ngo
+  private
+  community
+  volunteer_group
+
+  @@map("authority_type")
+}
+
+enum AuthorityMemberRole {
+  admin
+  manager
+  member
+
+  @@map("authority_member_role")
+}
+
+enum GeometryType {
+  point
+  polyline
+  polygon
+
+  @@map("geometry_type")
+}
+
+enum GeoFeatureStatus {
+  pending
+  in_progress
+  completed
+  skipped
+
+  @@map("geo_feature_status")
+}
+
+enum CaseType {
+  tree_planting
+  cleaning
+  road_repair
+  other
+
+  @@map("case_type")
+}
+
+enum CaseStatus {
+  open
+  under_review
+  verified
+  planned
+  in_progress
+  resolved
+  rejected
+  archived
+
+  @@map("case_status")
+}
+
+enum CasePriority {
+  low
+  medium
+  high
+  urgent
+
+  @@map("case_priority")
+}
+
+enum AnalysisMethod {
+  ai
+  manual
+  hybrid
+
+  @@map("analysis_method")
+}
+
+enum ResourceType {
+  tool
+  equipment
+  material
+
+  @@map("resource_type")
+}
+
+enum ResourceCategoryType {
+  consumable
+  reusable
+
+  @@map("resource_category_type")
+}
+
+enum InitiativeStatus {
+  planning
+  active
+  completed
+  cancelled
+
+  @@map("initiative_status")
+}
+
+enum ParticipantStatus {
+  joined
+  confirmed
+  attended
+  absent
+  cancelled
+
+  @@map("participant_status")
+}
+
+enum ContributionType {
+  resource
+  financial
+
+  @@map("contribution_type")
+}
+
+enum ContributorType {
+  user
+  authority
+
+  @@map("contributor_type")
+}
+
+enum ContributionStatus {
+  pledged
+  approved
+  partially_delivered
+  delivered
+  rejected
+  cancelled
+
+  @@map("contribution_status")
+}
+
+enum FileOwnerType {
+  case
+  initiative
+  contribution
+  authority
+  user
+
+  @@map("file_owner_type")
+}
+
+enum FileType {
+  image
+  video
+  pdf
+  document
+  other
+
+  @@map("file_type")
+}
+
+enum UpdateType {
+  created
+  status_changed
+  note
+  verification
+  rejection
+  initiative_created
+  requirement_updated
+  resolved
+  archived
+
+  @@map("update_type")
+}
+
+enum VerificationStatus {
+  pending
+  verified
+  rejected
+  needs_more_info
+
+  @@map("verification_status")
+}

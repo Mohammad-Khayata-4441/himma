@@ -1,0 +1,78 @@
+model User {
+  id                             BigInt                  @id @default(autoincrement())
+  fullName                       String                  @map("full_name")
+  email                          String                  @unique
+  passwordHash                   String                  @map("password_hash") @db.Text
+  role                           UserRole                @default(user)
+  phone                          String?
+  avatarUrl                      String?                 @map("avatar_url") @db.Text
+  cityId                         BigInt?                 @map("city_id")
+  neighborhoodId                 BigInt?                 @map("neighborhood_id")
+  isActive                       Boolean                 @default(true) @map("is_active")
+  emailVerifiedAt                DateTime?               @map("email_verified_at")
+  createdAt                      DateTime                @default(now()) @map("created_at")
+  updatedAt                      DateTime                @updatedAt @map("updated_at")
+  city                           City?                   @relation(fields: [cityId], references: [id])
+  neighborhood                   Neighborhood?           @relation(fields: [neighborhoodId], references: [id])
+  authorityMemberships           AuthorityMember[]
+  createdCases                   Case[]                  @relation("CasesCreatedByUser")
+  reviewedCases                  Case[]                  @relation("CasesReviewedByUser")
+  caseAnalyses                   CaseAnalysis[]
+  createdInitiatives             Initiative[]            @relation("InitiativesCreatedByUser")
+  initiativeParticipations       InitiativeParticipant[]
+  contributionsAsUser            Contribution[]          @relation("ContributionsFromUser")
+  approvedContributions          Contribution[]          @relation("ContributionsApprovedByUser")
+  receivedContributionDeliveries ContributionDelivery[]  @relation("ContributionDeliveriesReceivedByUser")
+  uploadedFiles                  File[]
+  caseUpdates                    CaseUpdate[]
+  caseVerifications              CaseVerification[]
+  fileLinks                      FileLink[]
+
+  @@index([cityId])
+  @@index([neighborhoodId])
+  @@map("users")
+}
+
+model Authority {
+  id                       BigInt                @id @default(autoincrement())
+  name                     String
+  type                     AuthorityType
+  description              String?               @db.Text
+  contactEmail             String?               @map("contact_email")
+  contactPhone             String?               @map("contact_phone")
+  cityId                   BigInt?               @map("city_id")
+  neighborhoodId           BigInt?               @map("neighborhood_id")
+  logoUrl                  String?               @map("logo_url") @db.Text
+  websiteUrl               String?               @map("website_url") @db.Text
+  isVerified               Boolean               @default(false) @map("is_verified")
+  verifiedAt               DateTime?             @map("verified_at")
+  createdAt                DateTime              @default(now()) @map("created_at")
+  updatedAt                DateTime              @updatedAt @map("updated_at")
+  city                     City?                 @relation(fields: [cityId], references: [id])
+  neighborhood             Neighborhood?         @relation(fields: [neighborhoodId], references: [id])
+  members                  AuthorityMember[]
+  cases                    Case[]
+  createdInitiatives       Initiative[]          @relation("InitiativesCreatedByAuthority")
+  initiativeAuthorities    InitiativeAuthority[]
+  contributionsAsAuthority Contribution[]        @relation("ContributionsFromAuthority")
+  fileLinks                FileLink[]
+  caseUpdates              CaseUpdate[]
+
+  @@index([cityId])
+  @@index([neighborhoodId])
+  @@map("authorities")
+}
+
+model AuthorityMember {
+  id          BigInt              @id @default(autoincrement())
+  authorityId BigInt              @map("authority_id")
+  userId      BigInt              @map("user_id")
+  memberRole  AuthorityMemberRole @default(member) @map("member_role")
+  createdAt   DateTime            @default(now()) @map("created_at")
+  authority   Authority           @relation(fields: [authorityId], references: [id])
+  user        User                @relation(fields: [userId], references: [id])
+
+  @@unique([authorityId, userId])
+  @@index([userId])
+  @@map("authority_members")
+}

@@ -1,0 +1,43 @@
+model File {
+  id               BigInt     @id @default(autoincrement())
+  url              String     @db.Text
+  fileName         String     @map("file_name")
+  fileType         FileType   @map("file_type")
+  mimeType         String?    @map("mime_type")
+  sizeBytes        BigInt?    @map("size_bytes")
+  uploadedByUserId BigInt?    @map("uploaded_by_user_id")
+  createdAt        DateTime   @default(now()) @map("created_at")
+  uploadedByUser   User?      @relation(fields: [uploadedByUserId], references: [id])
+  links            FileLink[]
+
+  @@index([uploadedByUserId])
+  @@map("files")
+}
+
+model FileLink {
+  id             BigInt        @id @default(autoincrement())
+  fileId         BigInt        @map("file_id")
+  ownerType      FileOwnerType @map("owner_type")
+  caseId         BigInt?       @map("case_id")
+  initiativeId   BigInt?       @map("initiative_id")
+  contributionId BigInt?       @map("contribution_id")
+  authorityId    BigInt?       @map("authority_id")
+  userId         BigInt?       @map("user_id")
+  isCover        Boolean       @default(false) @map("is_cover")
+  sortOrder      Int           @default(0) @map("sort_order")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  file           File          @relation(fields: [fileId], references: [id])
+  case           Case?         @relation(fields: [caseId], references: [id])
+  initiative     Initiative?   @relation(fields: [initiativeId], references: [id])
+  contribution   Contribution? @relation(fields: [contributionId], references: [id])
+  authority      Authority?    @relation(fields: [authorityId], references: [id])
+  user           User?         @relation(fields: [userId], references: [id])
+
+  @@index([fileId])
+  @@index([caseId])
+  @@index([initiativeId])
+  @@index([contributionId])
+  @@index([authorityId])
+  @@index([userId])
+  @@map("file_links")
+}

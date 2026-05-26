@@ -1,0 +1,134 @@
+model Initiative {
+  id                   BigInt                  @id @default(autoincrement())
+  caseId               BigInt                  @map("case_id")
+  title                String
+  description          String?                 @db.Text
+  status               InitiativeStatus        @default(planning)
+  scheduledAt          DateTime?               @map("scheduled_at")
+  startAt              DateTime?               @map("start_at")
+  endAt                DateTime?               @map("end_at")
+  targetParticipants   Int?                    @map("target_participants")
+  meetingPoint         String?                 @map("meeting_point") @db.Text
+  requiredBudget       Decimal?                @map("required_budget") @db.Decimal(12, 2)
+  currencyCode         String?                 @map("currency_code") @db.Char(3)
+  createdByUserId      BigInt                  @map("created_by_user_id")
+  createdByAuthorityId BigInt?                 @map("created_by_authority_id")
+  createdAt            DateTime                @default(now()) @map("created_at")
+  updatedAt            DateTime                @updatedAt @map("updated_at")
+  case                 Case                    @relation(fields: [caseId], references: [id])
+  currency             Currency?               @relation(fields: [currencyCode], references: [code])
+  createdByUser        User                    @relation("InitiativesCreatedByUser", fields: [createdByUserId], references: [id])
+  createdByAuthority   Authority?              @relation("InitiativesCreatedByAuthority", fields: [createdByAuthorityId], references: [id])
+  participants         InitiativeParticipant[]
+  authorities          InitiativeAuthority[]
+  contributions        Contribution[]
+  fileLinks            FileLink[]
+  geoFeatures          InitiativeGeoFeature[]
+
+  @@index([caseId])
+  @@index([currencyCode])
+  @@index([createdByUserId])
+  @@index([createdByAuthorityId])
+  @@index([status])
+  @@map("initiatives")
+}
+
+model InitiativeGeoFeature {
+  initiativeId BigInt           @map("initiative_id")
+  geoFeatureId BigInt           @map("geo_feature_id")
+  status       GeoFeatureStatus @default(pending)
+  notes        String?          @db.Text
+  initiative   Initiative       @relation(fields: [initiativeId], references: [id], onDelete: Cascade)
+  geoFeature   GeoFeature       @relation(fields: [geoFeatureId], references: [id], onDelete: Cascade)
+
+  @@id([initiativeId, geoFeatureId])
+  @@index([geoFeatureId])
+  @@map("initiative_geo_features")
+}
+
+model InitiativeParticipant {
+  id           BigInt            @id @default(autoincrement())
+  initiativeId BigInt            @map("initiative_id")
+  userId       BigInt            @map("user_id")
+  status       ParticipantStatus @default(joined)
+  joinedAt     DateTime?         @default(now()) @map("joined_at")
+  confirmedAt  DateTime?         @map("confirmed_at")
+  notes        String?           @db.Text
+  initiative   Initiative        @relation(fields: [initiativeId], references: [id])
+  user         User              @relation(fields: [userId], references: [id])
+
+  @@unique([initiativeId, userId])
+  @@index([userId])
+  @@map("initiative_participants")
+}
+
+model InitiativeAuthority {
+  id           BigInt     @id @default(autoincrement())
+  initiativeId BigInt     @map("initiative_id")
+  authorityId  BigInt     @map("authority_id")
+  role         String?
+  joinedAt     DateTime?  @default(now()) @map("joined_at")
+  initiative   Initiative @relation(fields: [initiativeId], references: [id])
+  authority    Authority  @relation(fields: [authorityId], references: [id])
+
+  @@unique([initiativeId, authorityId])
+  @@index([authorityId])
+  @@map("initiative_authorities")
+}
+
+model Contribution {
+  id                     BigInt                 @id @default(autoincrement())
+  initiativeId           BigInt                 @map("initiative_id")
+  contributorType        ContributorType        @map("contributor_type")
+  contributorUserId      BigInt?                @map("contributor_user_id")
+  contributorAuthorityId BigInt?                @map("contributor_authority_id")
+  contributionType       ContributionType       @map("contribution_type")
+  resourceId             BigInt?                @map("resource_id")
+  quantity               Decimal?               @db.Decimal(12, 2)
+  amount                 Decimal?               @db.Decimal(12, 2)
+  currencyCode           String?                @map("currency_code") @db.Char(3)
+  status                 ContributionStatus     @default(pledged)
+  notes                  String?                @db.Text
+  approvedByUserId       BigInt?                @map("approved_by_user_id")
+  approvedAt             DateTime?              @map("approved_at")
+  rejectedReason         String?                @map("rejected_reason") @db.Text
+  createdAt              DateTime               @default(now()) @map("created_at")
+  updatedAt              DateTime               @updatedAt @map("updated_at")
+  initiative             Initiative             @relation(fields: [initiativeId], references: [id])
+  contributorUser        User?                  @relation("ContributionsFromUser", fields: [contributorUserId], references: [id])
+  contributorAuthority   Authority?             @relation("ContributionsFromAuthority", fields: [contributorAuthorityId], references: [id])
+  resource               Resource?              @relation(fields: [resourceId], references: [id])
+  currency               Currency?              @relation(fields: [currencyCode], references: [code])
+  approvedByUser         User?                  @relation("ContributionsApprovedByUser", fields: [approvedByUserId], references: [id])
+  deliveries             ContributionDelivery[]
+  fileLinks              FileLink[]
+
+  @@index([initiativeId])
+  @@index([contributorUserId])
+  @@index([contributorAuthorityId])
+  @@index([resourceId])
+  @@index([currencyCode])
+  @@index([approvedByUserId])
+  @@index([status])
+  @@map("contributions")
+}
+
+model ContributionDelivery {
+  id                BigInt       @id @default(autoincrement())
+  contributionId    BigInt       @map("contribution_id")
+  deliveredQuantity Decimal?     @map("delivered_quantity") @db.Decimal(12, 2)
+  deliveredAmount   Decimal?     @map("delivered_amount") @db.Decimal(12, 2)
+  currencyCode      String?      @map("currency_code") @db.Char(3)
+  deliveredAt       DateTime     @map("delivered_at")
+  receivedByUserId  BigInt?      @map("received_by_user_id")
+  notes             String?      @db.Text
+  createdAt         DateTime     @default(now()) @map("created_at")
+  contribution      Contribution @relation(fields: [contributionId], references: [id])
+  currency          Currency?    @relation(fields: [currencyCode], references: [code])
+  receivedByUser    User?        @relation("ContributionDeliveriesReceivedByUser", fields: [receivedByUserId], references: [id])
+
+  @@index([contributionId])
+  @@index([currencyCode])
+  @@index([receivedByUserId])
+  @@map("contribution_deliveries")
+}

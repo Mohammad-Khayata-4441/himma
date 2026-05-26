@@ -1,0 +1,125 @@
+model Case {
+  id               BigInt             @id @default(autoincrement())
+  title            String
+  description      String             @db.Text
+  type             CaseType
+  status           CaseStatus         @default(open)
+  priority         CasePriority       @default(medium)
+  createdByUserId  BigInt             @map("created_by_user_id")
+  authorityId      BigInt?            @map("authority_id")
+  cityId           BigInt             @map("city_id")
+  neighborhoodId   BigInt?            @map("neighborhood_id")
+  reviewedByUserId BigInt?            @map("reviewed_by_user_id")
+  reviewedAt       DateTime?          @map("reviewed_at")
+  verifiedAt       DateTime?          @map("verified_at")
+  resolvedAt       DateTime?          @map("resolved_at")
+  archivedAt       DateTime?          @map("archived_at")
+  rejectionReason  String?            @map("rejection_reason") @db.Text
+  isPublic         Boolean            @default(true) @map("is_public")
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+  createdByUser    User               @relation("CasesCreatedByUser", fields: [createdByUserId], references: [id])
+  authority        Authority?         @relation(fields: [authorityId], references: [id])
+  city             City               @relation(fields: [cityId], references: [id])
+  neighborhood     Neighborhood?      @relation(fields: [neighborhoodId], references: [id])
+  reviewedByUser   User?              @relation("CasesReviewedByUser", fields: [reviewedByUserId], references: [id])
+  analyses         CaseAnalysis[]
+  requirements     CaseRequirement[]
+  initiatives      Initiative[]
+  fileLinks        FileLink[]
+  updates          CaseUpdate[]
+  verifications    CaseVerification[]
+  geoFeatures      CaseGeoFeature[]
+
+  @@index([createdByUserId])
+  @@index([authorityId])
+  @@index([cityId, neighborhoodId])
+  @@index([reviewedByUserId])
+  @@index([status, priority])
+  @@map("cases")
+}
+
+model CaseGeoFeature {
+  caseId       BigInt           @map("case_id")
+  geoFeatureId BigInt           @map("geo_feature_id")
+  status       GeoFeatureStatus @default(pending)
+  notes        String?          @db.Text
+  case         Case             @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  geoFeature   GeoFeature       @relation(fields: [geoFeatureId], references: [id], onDelete: Cascade)
+
+  @@id([caseId, geoFeatureId])
+  @@index([geoFeatureId])
+  @@map("case_geo_features")
+}
+
+model CaseAnalysis {
+  id                     BigInt         @id @default(autoincrement())
+  caseId                 BigInt         @map("case_id")
+  method                 AnalysisMethod
+  summary                String?        @db.Text
+  estimatedPeople        Int?           @map("estimated_people")
+  estimatedCost          Decimal?       @map("estimated_cost") @db.Decimal(12, 2)
+  estimatedDurationHours Decimal?       @map("estimated_duration_hours") @db.Decimal(8, 2)
+  confidenceScore        Decimal?       @map("confidence_score") @db.Decimal(5, 2)
+  createdByUserId        BigInt?        @map("created_by_user_id")
+  isLatest               Boolean        @default(true) @map("is_latest")
+  createdAt              DateTime       @default(now()) @map("created_at")
+  case                   Case           @relation(fields: [caseId], references: [id])
+  createdByUser          User?          @relation(fields: [createdByUserId], references: [id])
+
+  @@index([caseId])
+  @@index([createdByUserId])
+  @@index([caseId, isLatest])
+  @@map("case_analysis")
+}
+
+model CaseRequirement {
+  id               BigInt   @id @default(autoincrement())
+  caseId           BigInt   @map("case_id")
+  resourceId       BigInt   @map("resource_id")
+  quantityRequired Decimal  @map("quantity_required") @db.Decimal(12, 2)
+  notes            String?  @db.Text
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+  case             Case     @relation(fields: [caseId], references: [id])
+  resource         Resource @relation(fields: [resourceId], references: [id])
+
+  @@unique([caseId, resourceId])
+  @@index([resourceId])
+  @@map("case_requirements")
+}
+
+model CaseUpdate {
+  id          BigInt      @id @default(autoincrement())
+  caseId      BigInt      @map("case_id")
+  userId      BigInt?     @map("user_id")
+  authorityId BigInt?     @map("authority_id")
+  updateType  UpdateType  @map("update_type")
+  content     String?     @db.Text
+  oldStatus   CaseStatus? @map("old_status")
+  newStatus   CaseStatus? @map("new_status")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  case        Case        @relation(fields: [caseId], references: [id])
+  user        User?       @relation(fields: [userId], references: [id])
+  authority   Authority?  @relation(fields: [authorityId], references: [id])
+
+  @@index([caseId])
+  @@index([userId])
+  @@index([authorityId])
+  @@map("case_updates")
+}
+
+model CaseVerification {
+  id               BigInt             @id @default(autoincrement())
+  caseId           BigInt             @map("case_id")
+  reviewedByUserId BigInt             @map("reviewed_by_user_id")
+  status           VerificationStatus
+  notes            String?            @db.Text
+  createdAt        DateTime           @default(now()) @map("created_at")
+  case             Case               @relation(fields: [caseId], references: [id])
+  reviewedByUser   User               @relation(fields: [reviewedByUserId], references: [id])
+
+  @@index([caseId])
+  @@index([reviewedByUserId])
+  @@map("case_verifications")
+}
