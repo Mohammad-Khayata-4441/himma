@@ -36,6 +36,14 @@ const envSchema = z.object({
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),
+  JWT_SECRET: z.string().min(1).default('himma-dev-jwt-secret-change-in-production'),
+  JWT_EXPIRES_IN: z.string().min(1).default('15m'),
+  JWT_REFRESH_SECRET: z.string().min(1).default('himma-dev-refresh-secret-change-in-production'),
+  JWT_REFRESH_EXPIRES_IN: z.string().min(1).default('7d'),
+  BCRYPT_SALT_ROUNDS: z.coerce.number().int().min(4).max(20).default(10),
+  REDIS_HOST: z.string().min(1).default('localhost'),
+  REDIS_PORT: z.coerce.number().int().positive().default(6379),
+  REDIS_PASSWORD: z.string().optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

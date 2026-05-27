@@ -1,6 +1,6 @@
 import compression from 'compression';
 import helmet from 'helmet';
-import { ValidationPipe, VersioningType } from '@nestjs/common';
+import { VersioningType } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -28,17 +28,12 @@ async function bootstrap() {
   });
   app.use(helmet());
   app.use(compression());
-  app.enableCors();
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-      transformOptions: {
-        enableImplicitConversion: true,
-      },
-    }),
-  );
+  app.enableCors({
+    origin: configService.getOrThrow<string>('app.env') === 'development'
+      ? ['http://localhost:5173', 'http://localhost:3000']
+      : configService.getOrThrow<string>('app.url'),
+    credentials: true,
+  });
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle(appName)

@@ -1,0 +1,10 @@
+export const EVENT_CASE_CREATED = 'case.created';
+export const EVENT_CASE_STATUS_CHANGED = 'case.status_changed';
+export const EVENT_CASE_VERIFIED = 'case.verified';
+export const EVENT_CASE_REJECTED = 'case.rejected';
+export const EVENT_INITIATIVE_CREATED = 'initiative.created';
+export const EVENT_INITIATIVE_PUBLISHED = 'initiative.published';
+export const EVENT_PARTICIPANT_JOINED = 'participant.joined';
+export const EVENT_CONTRIBUTION_APPROVED = 'contribution.approved';
+export const EVENT_CONTRIBUTION_DELIVERED = 'contribution.delivered';
+export const EVENT_FILE_UPLOADED = 'file.uploaded';

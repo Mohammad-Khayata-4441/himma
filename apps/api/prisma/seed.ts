@@ -89,17 +89,20 @@ async function main() {
     city.neighborhoods.find((item) => item.slug === 'midan') ??
     city.neighborhoods[0];
 
+  const adminPasswordHash = '$2b$10$placeholder.hash.change.me.in.production';
+  
   const adminUser = await prisma.user.upsert({
     where: { email: 'admin@himma.local' },
     update: {},
     create: {
       fullName: 'Platform Admin',
       email: 'admin@himma.local',
-      passwordHash: 'change-me',
+      passwordHash: adminPasswordHash,
       role: UserRole.admin,
       phone: '+963911111111',
       cityId: city.id,
       neighborhoodId: neighborhood?.id,
+      isActive: true,
     },
   });
 
@@ -109,11 +112,12 @@ async function main() {
     create: {
       fullName: 'Community Reporter',
       email: 'citizen@himma.local',
-      passwordHash: 'change-me',
+      passwordHash: adminPasswordHash,
       role: UserRole.user,
       phone: '+963922222222',
       cityId: city.id,
       neighborhoodId: neighborhood?.id,
+      isActive: true,
     },
   });
 
@@ -174,10 +178,15 @@ async function main() {
         authorityId: authority.id,
         cityId: city.id,
         neighborhoodId: neighborhood?.id,
-        geoFeatureId: geoFeature.id,
         reviewedByUserId: adminUser.id,
         reviewedAt: new Date(),
         verifiedAt: new Date(),
+        geoFeatures: {
+          create: {
+            geoFeatureId: geoFeature.id,
+            status: 'pending',
+          },
+        },
         updates: {
           create: {
             userId: adminUser.id,
@@ -243,6 +252,10 @@ async function main() {
   });
 
   if (!initiative) {
+    const caseGeoFeature = await prisma.caseGeoFeature.findFirst({
+      where: { caseId: caseRecord.id },
+    });
+
     initiative = await prisma.initiative.create({
       data: {
         caseId: caseRecord.id,
@@ -253,13 +266,22 @@ async function main() {
         scheduledAt: faker.date.soon({ days: 7 }),
         targetParticipants: 25,
         meetingPoint: 'Main gate of Midan market',
-        geoFeatureId: caseRecord.geoFeatureId,
         requiredBudget: '250.00',
         currencyCode: 'USD',
         createdByUserId: adminUser.id,
         createdByAuthorityId: authority.id,
       },
     });
+
+    if (caseGeoFeature) {
+      await prisma.initiativeGeoFeature.create({
+        data: {
+          initiativeId: initiative.id,
+          geoFeatureId: caseGeoFeature.geoFeatureId,
+          status: 'pending',
+        },
+      });
+    }
   }
 
   await prisma.initiativeParticipant.upsert({

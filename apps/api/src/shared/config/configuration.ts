@@ -23,4 +23,18 @@ export const configuration = () => ({
       'postgresql://postgres:postgres@localhost:5432/himma_shadow?schema=public',
     disableConnect: process.env.PRISMA_DISABLE_CONNECT === 'true',
   },
+  jwt: {
+    secret: process.env.JWT_SECRET ?? 'himma-dev-jwt-secret-change-in-production',
+    expiresIn: process.env.JWT_EXPIRES_IN ?? '15m',
+    refreshSecret: process.env.JWT_REFRESH_SECRET ?? 'himma-dev-refresh-secret-change-in-production',
+    refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN ?? '7d',
+  },
+  bcrypt: {
+    saltRounds: Number(process.env.BCRYPT_SALT_ROUNDS ?? 10),
+  },
+  redis: {
+    host: process.env.REDIS_HOST ?? 'localhost',
+    port: Number(process.env.REDIS_PORT ?? 6379),
+    password: process.env.REDIS_PASSWORD ?? undefined,
+  },
 });

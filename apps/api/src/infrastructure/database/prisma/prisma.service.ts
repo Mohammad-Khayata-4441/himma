@@ -1,14 +1,13 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { PrismaClient } from 'prisma/client';
+import { PrismaClient } from 'src/generated/prisma';
 import { createPrismaClientOptions } from './prisma-client-options';
 
 @Injectable()
-export class PrismaService
-  extends PrismaClient
-  implements OnModuleInit, OnModuleDestroy
-{
+export class PrismaService implements OnModuleInit, OnModuleDestroy {
+  private _client: PrismaClient;
+
   constructor() {
-    super(createPrismaClientOptions());
+    this._client = new PrismaClient(createPrismaClientOptions());
   }
 
   async onModuleInit(): Promise<void> {
@@ -19,7 +18,7 @@ export class PrismaService
       return;
     }
 
-    await this.$connect();
+    await this._client.$connect();
   }
 
   async onModuleDestroy(): Promise<void> {
@@ -30,6 +29,10 @@ export class PrismaService
       return;
     }
 
-    await this.$disconnect();
+    await this._client.$disconnect();
+  }
+
+  get client(): PrismaClient {
+    return this._client;
   }
 }

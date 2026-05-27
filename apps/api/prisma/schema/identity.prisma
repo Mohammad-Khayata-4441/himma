@@ -1,36 +1,38 @@
 model User {
-  id                             BigInt                  @id @default(autoincrement())
-  fullName                       String                  @map("full_name")
-  email                          String                  @unique
-  passwordHash                   String                  @map("password_hash") @db.Text
-  role                           UserRole                @default(user)
-  phone                          String?
-  avatarUrl                      String?                 @map("avatar_url") @db.Text
-  cityId                         BigInt?                 @map("city_id")
-  neighborhoodId                 BigInt?                 @map("neighborhood_id")
-  isActive                       Boolean                 @default(true) @map("is_active")
-  emailVerifiedAt                DateTime?               @map("email_verified_at")
-  createdAt                      DateTime                @default(now()) @map("created_at")
-  updatedAt                      DateTime                @updatedAt @map("updated_at")
-  city                           City?                   @relation(fields: [cityId], references: [id])
-  neighborhood                   Neighborhood?           @relation(fields: [neighborhoodId], references: [id])
-  authorityMemberships           AuthorityMember[]
-  createdCases                   Case[]                  @relation("CasesCreatedByUser")
-  reviewedCases                  Case[]                  @relation("CasesReviewedByUser")
-  caseAnalyses                   CaseAnalysis[]
-  createdInitiatives             Initiative[]            @relation("InitiativesCreatedByUser")
-  initiativeParticipations       InitiativeParticipant[]
-  contributionsAsUser            Contribution[]          @relation("ContributionsFromUser")
-  approvedContributions          Contribution[]          @relation("ContributionsApprovedByUser")
-  receivedContributionDeliveries ContributionDelivery[]  @relation("ContributionDeliveriesReceivedByUser")
-  uploadedFiles                  File[]
-  caseUpdates                    CaseUpdate[]
-  caseVerifications              CaseVerification[]
-  fileLinks                      FileLink[]
+   id                              BigInt                  @id @default(autoincrement())
+   fullName                        String                  @map("full_name")
+   email                           String                  @unique
+   passwordHash                    String                  @map("password_hash") @db.Text
+   role                            UserRole                @default(user)
+   phone                           String?
+   avatarUrl                       String?                 @map("avatar_url") @db.Text
+   cityId                          BigInt?                 @map("city_id")
+   neighborhoodId                  BigInt?                 @map("neighborhood_id")
+   isActive                        Boolean                 @default(true) @map("is_active")
+   emailVerifiedAt                 DateTime?               @map("email_verified_at")
+   createdAt                       DateTime                @default(now()) @map("created_at")
+   updatedAt                       DateTime                @updatedAt @map("updated_at")
+   city                            City?                   @relation(fields: [cityId], references: [id])
+   neighborhood                    Neighborhood?           @relation(fields: [neighborhoodId], references: [id])
+   authorityMemberships            AuthorityMember[]
+   createdCases                    Case[]                  @relation("CasesCreatedByUser")
+   reviewedCases                   Case[]                  @relation("CasesReviewedByUser")
+   caseAnalyses                    CaseAnalysis[]
+   createdInitiatives              Initiative[]            @relation("InitiativesCreatedByUser")
+   initiativeParticipations        InitiativeParticipant[]
+   contributionsAsUser             Contribution[]          @relation("ContributionsFromUser")
+   approvedContributions           Contribution[]          @relation("ContributionsApprovedByUser")
+   receivedContributionDeliveries  ContributionDelivery[]  @relation("ContributionDeliveriesReceivedByUser")
+   caseVerifications               CaseVerification[]
+   uploadedFiles                   File[]
+   caseUpdates                     CaseUpdate[]
+   fileLinks                       FileLink[]
+   notifications                   Notification[]
+   refreshTokens                   RefreshToken[]
 
-  @@index([cityId])
-  @@index([neighborhoodId])
-  @@map("users")
+   @@index([cityId])
+   @@index([neighborhoodId])
+   @@map("users")
 }
 
 model Authority {
